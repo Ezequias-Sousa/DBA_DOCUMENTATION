@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Otimização SQL (PR) — Cosmos_v14b | PRODUTO_DEPOSITO</title>
+  <style>
+    :root {
+      --pm-blue: #0000c1;
+      --pm-red: #e31837;
+      --pm-ink: #1b1f3b;
+      --pm-muted: #5b6078;
+      --pm-surface: #ffffff;
+      --pm-bg: #e5e7eb;
+      --pm-tint: #f4f6fa;
+      --pm-label: #f1f4f9;
+      --pm-border: #d1d5db;
+      --pm-border-soft: #e5e7eb;
+      --green-bg: #f0fdf4;
+      --green-hl: #bbf7d0;
+      --green-badge: #dcfce7;
+      --green-border: #16a34a;
+      --green-text: #166534;
+      --red-bg: #fff1f2;
+      --red-hl: #fecdd3;
+      --red-border: #e31837;
+      --red-text: #9f1239;
+      --code-font: Consolas, "Courier New", ui-monospace, monospace;
+      --sans-font: Arial, Helvetica, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 16px 36px;
+      font-family: var(--sans-font);
+      font-size: 9.5pt;
+      line-height: 1.4;
+      color: var(--pm-ink);
+      background: var(--pm-bg);
+    }
+
+    .sheet {
+      max-width: 1180px;
+      margin: 0 auto;
+      background: var(--pm-surface);
+      padding: 26px 32px 24px;
+      box-shadow: 0 2px 12px rgba(27, 31, 59, 0.12);
+      border-radius: 6px;
+    }
+
+    /* Header padrão Pague Menos */
+    .header {
+      margin-bottom: 14px;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      gap: 12px;
+    }
+    .logo img {
+      height: 36px;
+      width: auto;
+      display: block;
+    }
+    .header-meta {
+      text-align: right;
+      font-size: 8.6pt;
+      line-height: 1.35;
+    }
+    .header-meta .meta-title {
+      color: var(--pm-muted);
+    }
+    .header-meta .meta-sub {
+      color: var(--pm-blue);
+      font-weight: 700;
+    }
+    .header-bar {
+      display: flex;
+      height: 3.5px;
+      width: 100%;
+    }
+    .header-bar .bar-red {
+      width: 21%;
+      background-color: var(--pm-red);
+    }
+    .header-bar .bar-blue {
+      width: 79%;
+      background-color: var(--pm-blue);
+    }
+
+    /* Títulos */
+    h1 {
+      font-size: 17pt;
+      font-weight: 700;
+      color: var(--pm-blue);
+      margin: 8px 0 2px 0;
+      letter-spacing: -0.25px;
+    }
+    .subtitle {
+      font-size: 9.2pt;
+      color: var(--pm-muted);
+      margin: 0 0 12px 0;
+    }
+    h2 {
+      font-size: 11pt;
+      font-weight: 700;
+      color: var(--pm-blue);
+      margin: 16px 0 8px 0;
+      border-bottom: 1.5px solid var(--pm-border-soft);
+      padding-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Tabela de Metadados (padrão template) */
+    table.info-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+      font-size: 8.8pt;
+      border-top: 1px solid var(--pm-border);
+      border-bottom: 1px solid var(--pm-border);
+    }
+    table.info-table td {
+      padding: 5px 10px;
+      border-bottom: 1px solid var(--pm-border-soft);
+      vertical-align: top;
+    }
+    table.info-table tr:last-child td {
+      border-bottom: none;
+    }
+    table.info-table td.label {
+      width: 24%;
+      background-color: var(--pm-label);
+      font-weight: 700;
+      color: var(--pm-ink);
+    }
+    table.info-table td.val {
+      background-color: var(--pm-surface);
+      color: var(--pm-ink);
+    }
+
+    /* Parecer / Resumo Executivo */
+    .parecer-box {
+      background-color: var(--green-bg);
+      border: 1px solid #86efac;
+      border-left: 4.5px solid var(--green-border);
+      padding: 10px 14px;
+      margin: 10px 0 14px 0;
+      border-radius: 3px;
+    }
+    .parecer-title {
+      font-size: 9.8pt;
+      font-weight: 700;
+      color: var(--green-text);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+    }
+    .parecer-text {
+      font-size: 8.9pt;
+      color: var(--pm-ink);
+      margin: 0;
+    }
+
+    /* KPIs */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 12px 0 16px;
+    }
+    .kpi-card {
+      background: var(--pm-tint);
+      border: 1px solid #cbd5e1;
+      border-top: 3px solid var(--pm-blue);
+      border-radius: 4px;
+      padding: 10px 12px;
+    }
+    .kpi-card.accent-red {
+      border-top-color: var(--pm-red);
+    }
+    .kpi-label {
+      font-size: 7.8pt;
+      font-weight: 700;
+      color: var(--pm-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .kpi-value {
+      font-size: 16pt;
+      font-weight: 700;
+      color: var(--pm-blue);
+      margin: 4px 0 2px;
+    }
+    .kpi-diff {
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: var(--green-text);
+    }
+    .kpi-sub {
+      font-size: 7.8pt;
+      color: var(--pm-muted);
+      margin-top: 2px;
+    }
+
+    /* Botão copiar */
+    .btn-copy {
+      background: var(--pm-blue);
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      padding: 5px 12px;
+      font-size: 8.2pt;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+    .btn-copy:hover {
+      opacity: 0.9;
+    }
+    .btn-copy.copied {
+      background: var(--green-border);
+    }
+
+    /* Diff Side-by-Side estilo PR */
+    .diff-wrapper {
+      border: 1px solid var(--pm-border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .diff-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .diff-col {
+      min-width: 0;
+    }
+    .diff-col:first-child {
+      border-right: 1px solid var(--pm-border);
+    }
+    .diff-col-title {
+      padding: 7px 12px;
+      font-size: 8.6pt;
+      font-weight: 700;
+      border-bottom: 1px solid var(--pm-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .diff-col-title.before {
+      background: #fff1f2;
+      color: var(--red-text);
+      border-left: 4px solid var(--pm-red);
+    }
+    .diff-col-title.after {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border-left: 4px solid var(--green-border);
+    }
+    .code-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--code-font);
+      font-size: 8.4pt;
+      line-height: 1.48;
+      table-layout: fixed;
+    }
+    .code-table td {
+      padding: 1.5px 8px;
+      vertical-align: top;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .code-table .ln {
+      width: 34px;
+      text-align: right;
+      color: #8c959f;
+      user-select: none;
+      padding-right: 7px;
+      border-right: 1px solid #e5e7eb;
+      background: #fafafa;
+    }
+    .code-table .sign {
+      width: 20px;
+      text-align: center;
+      user-select: none;
+      font-weight: 700;
+      padding: 1.5px 2px;
+    }
+    .row-del {
+      background: var(--red-bg);
+    }
+    .row-del .ln {
+      background: var(--red-hl);
+      color: var(--red-text);
+    }
+    .row-del .sign {
+      color: var(--red-border);
+    }
+    .row-add {
+      background: var(--green-bg);
+    }
+    .row-add .ln {
+      background: var(--green-hl);
+      color: var(--green-text);
+    }
+    .row-add .sign {
+      color: var(--green-border);
+    }
+    .row-empty {
+      background: var(--pm-tint);
+    }
+    .hl-del {
+      background: var(--red-hl);
+      border-radius: 2px;
+      padding: 0 2px;
+    }
+    .hl-add {
+      background: var(--green-hl);
+      border-radius: 2px;
+      padding: 0 2px;
+      font-weight: 700;
+    }
+
+    /* Tabelas padrão Pague Menos */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 12px 0;
+      font-size: 8.6pt;
+    }
+    table.data-table th {
+      background-color: var(--pm-blue);
+      color: #ffffff;
+      font-weight: 700;
+      padding: 6.5px 9px;
+      text-align: left;
+    }
+    table.data-table th.num,
+    table.data-table td.num {
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    table.data-table td {
+      padding: 6px 9px;
+      border-bottom: 1px solid var(--pm-border-soft);
+      vertical-align: top;
+    }
+    table.data-table tr:nth-child(even) td {
+      background-color: var(--pm-tint);
+    }
+
+    .badge-ok {
+      background: var(--green-badge);
+      color: var(--green-text);
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 3px;
+      font-size: 8pt;
+      white-space: nowrap;
+      display: inline-block;
+    }
+
+    code {
+      font-family: var(--code-font);
+      font-size: 8.2pt;
+      color: var(--pm-ink);
+      background: #eef2f7;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+
+    /* Nota sobre ASYNC_NETWORK_IO */
+    .flow-box {
+      background-color: var(--pm-tint);
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--pm-blue);
+      padding: 9px 13px;
+      margin: 10px 0 8px 0;
+      font-size: 8.6pt;
+      border-radius: 3px;
+    }
+    .flow-box strong.title {
+      color: var(--pm-blue);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    /* Footer padrão template */
+    .footer {
+      border-top: 1px solid var(--pm-border);
+      padding-top: 8px;
+      margin-top: 16px;
+      font-size: 8pt;
+      color: var(--pm-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .sheet {
+        box-shadow: none;
+        padding: 12mm 14mm;
+        max-width: 100%;
+      }
+      .btn-copy {
+        display: none;
+      }
+    }
+
+    @media (max-width: 920px) {
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .diff-grid { grid-template-columns: 1fr; }
+      .diff-col:first-child { border-right: none; border-bottom: 1px solid var(--pm-border); }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+
+    <!-- Cabeçalho Oficial Pague Menos -->
+    <div class="header">
+      <div class="header-top">
+        <div class="logo">
+          <img src="data:image/png;base64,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+vr6WLZT3BIBxsj+FKDV24cA22WD86SAtIhJv5kYwaefYJ446/+2RFXrWqdrGiWJF70ef1Uu50XBCZ20aUsW3mt8Fa6udQsbbP4aBolQrxruTaLU0OabNqbaFsKQHn6rSc86owupgECLGjlpdfeos+IQ6WSnLQY/nfWW6TvKJGxTKM9m9zj6i6Qkfqr40OF5oIwps9avf4PTS3FBx000je4zEqcB7qPiB/4dqrQ6CukQYeBTOj8LZwe2ceJZ72m3wsWJdZQdRCBK4mAM3OWdSfDx5/kuYClw4i3V4aH4Wc2ITshdy/yu/qdfAc5uC5nKOJujkwTaEWSG1bRTgamUr85XkIpLD+Qu/SzugFM3Dw5B7AN8o68prnokegj672K90pvQDNomng0WCL1Sa+A9EGkeY/IbwRT1975llibt7elFBH7E6F3mBpFnotxUNI6+HKubyzdczsTXL3CZPhdeZR6sPexVc+u7zLu1+h+w/f14/N80EBPKSsCVx1kAk0Uk1nIYfpNdG/c+DFedjDOfQwAj+sjwxApfXg5XM4Ba6AGSEIBi4achHORNhP7G0TeBRaMFsUeEEuE1MR3oKtrJE2oT0W8Scs4gxnX98n1Gkhdjdbxw1+S3Lv3aef5cL7DVP58OHHCJYLC4GHr6cb3/nRM1QDQZqKkaUXXzHxsdffwEYtwOZRb92bAjtcpSI+Q9mNdBbe0TQ3N1FRgZPU4zEwD0GoDc0guSkPrynqGHQOgJxDPZirhT3BnMk4JyPubdsB0yiytDPVITc9NGg1wP+srtp5+EmL9DtM6lym4UQifyNxIcoQqCj83yd7h1KiiQ8fsm9dAaZU1AnkMroilzGiHCuwhrDtJSkP2a6okyp5ZTxVNakynvpRaIVM+5V1JSh/8phZaxqal+1Prv5ObKLyUzXSvL5XbY2uNPEdkDaCtDr1qcoNYBqtR4lG/WHuP4sVCjfH+260/3ZFGWpTqkft1x3dsEpnoy65yiN9taxgUpWxvMK4Zb3d6IagT12DTmihzeV9JK5nkGUGUcE2nleZjKWofNvy3KN7o5rzSpnLXdC9NVP3SLsdqJatDvHHbLcumuawSJRH37ZXskxnsMLuqaXd2idQ+zTWSAlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1QQlpiRJ1Qf8PJZ5+ILazbTsAAAAASUVORK5CYII=" alt="Pague Menos">
+        </div>
+        <div class="header-meta">
+          <div class="meta-title">Relatório de Otimização SQL (Pull Request) — Banco <strong>Cosmos_v14b</strong></div>
+          <div class="meta-sub">Time DBA &nbsp;|&nbsp; Emitido em 10/12/2026</div>
+        </div>
+      </div>
+      <div class="header-bar"><div class="bar-red"></div><div class="bar-blue"></div></div>
+    </div>
+
+    <h1>Otimização de Query — Estoque por Depósito</h1>
+    <div class="subtitle">Comparativo Antes × Depois (<code>PRODUTO_DEPOSITO</code> × <code>PRODUTO_MESTRE</code>) &nbsp;|&nbsp; Consumo via Excel (~24 execuções/dia)</div>
+
+    <!-- Metadados -->
+    <table class="info-table">
+      <tr>
+        <td class="label">Banco / Tabelas</td>
+        <td class="val"><code>Cosmos_v14b</code> (SQL Server 2019) &nbsp;|&nbsp; <code>dbo.PRODUTO_DEPOSITO</code> (944 mil linhas) e <code>dbo.PRODUTO_MESTRE</code> (79 mil linhas)</td>
+      </tr>
+      <tr>
+        <td class="label">Origem e Frequência</td>
+        <td class="val">Planilha Excel (consulta direta) &nbsp;|&nbsp; <strong>24 execuções/dia</strong> &nbsp;|&nbsp; Retorno exato: <strong>885.644 linhas</strong></td>
+      </tr>
+      <tr>
+        <td class="label">Perfil de Espera (DPA)</td>
+        <td class="val"><strong>60% <code>ASYNC_NETWORK_IO</code></strong> (Excel consumindo 885k linhas) e <strong>40% CPU</strong> (<code>FORMAT</code> CLR + <code>Nested Loops</code> + <code>Sort</code>)</td>
+      </tr>
+      <tr>
+        <td class="label">Alterações Estruturais</td>
+        <td class="val"><strong>Nenhuma</strong> (sem criação de índices ou alteração de tabelas — somente reescrita segura da consulta)</td>
+      </tr>
+    </table>
+
+    <!-- Resumo / Parecer -->
+    <div class="parecer-box">
+      <div class="parecer-title">Resultado da Otimização: Aprovada para Aplicação</div>
+      <p class="parecer-text">
+        A reescrita manteve <strong>100% da mesma saída</strong> (885.644 linhas, mesmo formato de data e colunas), adicionou <strong><code>WITH (NOLOCK)</code></strong> nas duas tabelas concorridas (<code>PRODUTO_DEPOSITO</code> e <code>PRODUTO_MESTRE</code>) para eliminar risco de contenção/blocking durante o <code>ASYNC_NETWORK_IO</code> do Excel, e reduziu o tempo de <strong>CPU em 74,8%</strong> (de 9.922 ms para 2.500 ms), o <strong>tempo total em 76,6%</strong> (de 10.992 ms para 2.575 ms) e as <strong>leituras lógicas em 94,7%</strong> (economia de ~21 GB por execução ≈ <strong>~500 GB/dia</strong> no buffer pool), zerando warnings e spill em <code>Worktable</code>.
+      </p>
+    </div>
+
+    <!-- Cards KPI -->
+    <div class="kpis">
+      <div class="kpi-card">
+        <div class="kpi-label">CPU Time</div>
+        <div class="kpi-value">2.500 ms</div>
+        <div class="kpi-diff">▼ -74,8% (~4x menos CPU)</div>
+        <div class="kpi-sub">Antes: 9.922 ms</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Elapsed Time</div>
+        <div class="kpi-value">2.575 ms</div>
+        <div class="kpi-diff">▼ -76,6% (~4,3x mais rápida)</div>
+        <div class="kpi-sub">Antes: 10.992 ms</div>
+      </div>
+      <div class="kpi-card accent-red">
+        <div class="kpi-label">Logical Reads Totais</div>
+        <div class="kpi-value">154.053</div>
+        <div class="kpi-diff">▼ -94,7% (~18,7x menos I/O)</div>
+        <div class="kpi-sub">Antes: 2.880.871 (~22 GB → 1,2 GB)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Reads PRODUTO_MESTRE</div>
+        <div class="kpi-value">1.229</div>
+        <div class="kpi-diff">▼ -99,95% (2.207x menos)</div>
+        <div class="kpi-sub">Antes: 2.712.293 (Nested Loops)</div>
+      </div>
+    </div>
+
+    <!-- 1. Diff PR -->
+    <h2>
+      <span>1. Comparativo de Código (Estilo Pull Request)</span>
+      <button class="btn-copy" id="copyBtn" onclick="copyOptimized()">Copiar Query Otimizada</button>
+    </h2>
+
+    <div class="diff-wrapper">
+      <div class="diff-grid">
+        <!-- Lado Esquerdo: Antes -->
+        <div class="diff-col">
+          <div class="diff-col-title before">
+            <span>Query Original (Antes)</span>
+            <span>CPU: 9.922 ms • Reads: 2.880.871</span>
+          </div>
+          <table class="code-table">
+            <tr><td class="ln">1</td><td class="sign"></td><td>USE Cosmos_v14b;</td></tr>
+            <tr><td class="ln">2</td><td class="sign"></td><td>SELECT</td></tr>
+            <tr><td class="ln">3</td><td class="sign"></td><td>    PD.DEPO_CD_DEPOSITO AS CD,</td></tr>
+            <tr class="row-del"><td class="ln">4</td><td class="sign">-</td><td>    <span class="hl-del">CONCAT(PD.PRME_CD_PRODUTO, PM.PRME_NR_DV)</span> AS CODDV,</td></tr>
+            <tr class="row-empty"><td class="ln"></td><td class="sign"></td><td></td></tr>
+            <tr class="row-empty"><td class="ln"></td><td class="sign"></td><td></td></tr>
+            <tr class="row-empty"><td class="ln"></td><td class="sign"></td><td></td></tr>
+            <tr><td class="ln">5</td><td class="sign"></td><td>    CAST(FLOOR(PD.PRDP_QT_ESTOQATUAL) AS INT) AS QTD_EST_ATUAL,</td></tr>
+            <tr><td class="ln">6</td><td class="sign"></td><td>    CAST(FLOOR(PD.PRDP_QT_ESTOQATUAL - PD.PRDP_QT_ESTRES) AS INT) AS QTD_EST_DISP,</td></tr>
+            <tr class="row-del"><td class="ln">7</td><td class="sign">-</td><td>    <span class="hl-del">FORMAT(PD.PRDP_DT_ULTCOMPRA, 'dd/MM/yyyy')</span> AS DAT_ULT_COMPRA</td></tr>
+            <tr class="row-del"><td class="ln">8</td><td class="sign">-</td><td>FROM <span class="hl-del">PRODUTO_DEPOSITO PD</span></td></tr>
+            <tr class="row-del"><td class="ln">9</td><td class="sign">-</td><td>JOIN <span class="hl-del">PRODUTO_MESTRE PM</span></td></tr>
+            <tr><td class="ln">10</td><td class="sign"></td><td>    ON PM.PRME_CD_PRODUTO = PD.PRME_CD_PRODUTO</td></tr>
+            <tr><td class="ln">11</td><td class="sign"></td><td>WHERE PD.DEPO_CD_DEPOSITO BETWEEN 1 AND 11</td></tr>
+            <tr><td class="ln">12</td><td class="sign"></td><td>ORDER BY</td></tr>
+            <tr><td class="ln">13</td><td class="sign"></td><td>    PD.DEPO_CD_DEPOSITO,</td></tr>
+            <tr><td class="ln">14</td><td class="sign"></td><td>    PD.PRDP_DT_ULTCOMPRA DESC,</td></tr>
+            <tr><td class="ln">15</td><td class="sign"></td><td>    PD.PRME_CD_PRODUTO;</td></tr>
+            <tr class="row-empty"><td class="ln"></td><td class="sign"></td><td></td></tr>
+          </table>
+        </div>
+
+        <!-- Lado Direito: Depois -->
+        <div class="diff-col">
+          <div class="diff-col-title after">
+            <span>Query Otimizada (Depois)</span>
+            <span>CPU: 2.500 ms • Reads: 154.053</span>
+          </div>
+          <table class="code-table">
+            <tr><td class="ln">1</td><td class="sign"></td><td>USE Cosmos_v14b;</td></tr>
+            <tr><td class="ln">2</td><td class="sign"></td><td>SELECT</td></tr>
+            <tr><td class="ln">3</td><td class="sign"></td><td>    PD.DEPO_CD_DEPOSITO AS CD,</td></tr>
+            <tr class="row-add"><td class="ln">4</td><td class="sign">+</td><td>    <span class="hl-add">CONCAT(</span></td></tr>
+            <tr class="row-add"><td class="ln">5</td><td class="sign">+</td><td>        <span class="hl-add">CAST(PD.PRME_CD_PRODUTO AS VARCHAR(12)),</span></td></tr>
+            <tr class="row-add"><td class="ln">6</td><td class="sign">+</td><td>        <span class="hl-add">CAST(PM.PRME_NR_DV AS VARCHAR(10))</span></td></tr>
+            <tr class="row-add"><td class="ln">7</td><td class="sign">+</td><td>    <span class="hl-add">)</span> AS CODDV,</td></tr>
+            <tr><td class="ln">8</td><td class="sign"></td><td>    CAST(FLOOR(PD.PRDP_QT_ESTOQATUAL) AS INT) AS QTD_EST_ATUAL,</td></tr>
+            <tr><td class="ln">9</td><td class="sign"></td><td>    CAST(FLOOR(PD.PRDP_QT_ESTOQATUAL - PD.PRDP_QT_ESTRES) AS INT) AS QTD_EST_DISP,</td></tr>
+            <tr class="row-add"><td class="ln">10</td><td class="sign">+</td><td>    <span class="hl-add">CONVERT(VARCHAR(10), PD.PRDP_DT_ULTCOMPRA, 103)</span> AS DAT_ULT_COMPRA</td></tr>
+            <tr class="row-add"><td class="ln">11</td><td class="sign">+</td><td>FROM <span class="hl-add">dbo.PRODUTO_DEPOSITO AS PD WITH (NOLOCK)</span></td></tr>
+            <tr class="row-add"><td class="ln">12</td><td class="sign">+</td><td>JOIN <span class="hl-add">dbo.PRODUTO_MESTRE AS PM WITH (NOLOCK)</span></td></tr>
+            <tr><td class="ln">13</td><td class="sign"></td><td>    ON PM.PRME_CD_PRODUTO = PD.PRME_CD_PRODUTO</td></tr>
+            <tr><td class="ln">14</td><td class="sign"></td><td>WHERE PD.DEPO_CD_DEPOSITO BETWEEN 1 AND 11</td></tr>
+            <tr><td class="ln">15</td><td class="sign"></td><td>ORDER BY</td></tr>
+            <tr><td class="ln">16</td><td class="sign"></td><td>    PD.DEPO_CD_DEPOSITO,</td></tr>
+            <tr><td class="ln">17</td><td class="sign"></td><td>    PD.PRDP_DT_ULTCOMPRA DESC,</td></tr>
+            <tr><td class="ln">18</td><td class="sign"></td><td>    PD.PRME_CD_PRODUTO</td></tr>
+            <tr class="row-add"><td class="ln">19</td><td class="sign">+</td><td><span class="hl-add">OPTION (HASH JOIN);</span></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Comparativo Real -->
+    <h2><span>2. Comparativo de Execução Real (<code>SET STATISTICS TIME, IO ON</code>)</span></h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Métrica (885.644 linhas)</th>
+          <th class="num">Query Original</th>
+          <th class="num">Query Otimizada</th>
+          <th class="num">Ganho</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>CPU Time</strong></td>
+          <td class="num">9.922 ms</td>
+          <td class="num"><strong>2.500 ms</strong></td>
+          <td class="num"><span class="badge-ok">-74,8% (~4x menos CPU)</span></td>
+        </tr>
+        <tr>
+          <td><strong>Elapsed Time</strong></td>
+          <td class="num">10.992 ms</td>
+          <td class="num"><strong>2.575 ms</strong></td>
+          <td class="num"><span class="badge-ok">-76,6% (~4,3x mais rápida)</span></td>
+        </tr>
+        <tr>
+          <td><strong>Logical Reads — <code>PRODUTO_MESTRE</code></strong></td>
+          <td class="num">2.712.293</td>
+          <td class="num"><strong>1.229</strong></td>
+          <td class="num"><span class="badge-ok">-99,95% (2.207x menos)</span></td>
+        </tr>
+        <tr>
+          <td><strong>Logical Reads — <code>PRODUTO_DEPOSITO</code></strong></td>
+          <td class="num">168.578</td>
+          <td class="num"><strong>152.824</strong></td>
+          <td class="num"><span class="badge-ok">-9,3%</span></td>
+        </tr>
+        <tr>
+          <td><strong>Total de Logical Reads</strong></td>
+          <td class="num">2.880.871 (~22 GB)</td>
+          <td class="num"><strong>154.053 (~1,2 GB)</strong></td>
+          <td class="num"><span class="badge-ok">-94,7% (~500 GB/dia economizados)</span></td>
+        </tr>
+        <tr>
+          <td><strong>Worktable / Spill (read-ahead)</strong></td>
+          <td class="num">4.905</td>
+          <td class="num"><strong>0</strong></td>
+          <td class="num"><span class="badge-ok">Zerou</span></td>
+        </tr>
+        <tr>
+          <td><strong>Warnings no Plano</strong></td>
+          <td class="num">CONVERT_IMPLICIT</td>
+          <td class="num"><strong>Nenhum</strong></td>
+          <td class="num"><span class="badge-ok">Plano limpo</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 3. Contextualização das Melhorias -->
+    <h2><span>3. Contextualização das Melhorias Aplicadas</span></h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 26%;">Alteração</th>
+          <th style="width: 39%;">Diagnóstico na Query Original</th>
+          <th style="width: 35%;">Ganho Obtido</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>WITH (NOLOCK)</code> em<br><code>PRODUTO_DEPOSITO</code> e<br><code>PRODUTO_MESTRE</code></td>
+          <td>As duas tabelas são altamente concorridas. Sem <code>NOLOCK</code>, a consulta adquire shared locks (<code>S</code>) durante o scan de 885k linhas — agravado pelos <strong>60% de <code>ASYNC_NETWORK_IO</code></strong> do Excel, gerando risco de blocking em operações transacionais.</td>
+          <td>Elimina a aquisição de locks compartilhados em relatório de leitura no Excel (24x/dia), evitando contenção e bloqueios em movimentações de estoque e cadastros.</td>
+        </tr>
+        <tr>
+          <td><code>FORMAT(...)</code> →<br><code>CONVERT(VARCHAR(10), ..., 103)</code></td>
+          <td><code>FORMAT()</code> executa via <strong>CLR (.NET)</strong> em ~944 mil linhas (20x–40x mais lento em CPU) e retorna <code>NVARCHAR(4000)</code>, elevando o <code>AvgRowSize</code> do plano de 41 bytes para <strong>4.063 bytes</strong>.</td>
+          <td>Elimina o custo de CLR na CPU, mantém o formato exato <code>dd/MM/yyyy</code> e reduz drasticamente o tamanho estimado da linha na rede.</td>
+        </tr>
+        <tr>
+          <td><code>OPTION (HASH JOIN)</code></td>
+          <td>O plano original usava <strong>Nested Loops</strong> com 865k+ seeks na <code>PRODUTO_MESTRE</code> (que possui apenas 79 mil linhas), gerando 2,71 milhões de logical reads.</td>
+          <td>Lê a <code>PRODUTO_MESTRE</code> uma única vez (1.229 reads), deixando o otimizador montar o Hash com a tabela menor (sem warning de ordem de join).</td>
+        </tr>
+        <tr>
+          <td><code>CAST</code> explícito no <code>CONCAT</code></td>
+          <td>Gerava warning de <code>CONVERT_IMPLICIT</code> em <code>PRME_CD_PRODUTO</code> e <code>PRME_NR_DV</code>, tipando <code>CODDV</code> como <code>VARCHAR(53)</code>.</td>
+          <td>Remove os warnings do plano, preserva o tratamento de <code>NULL</code> do <code>CONCAT</code> e reduz a coluna para <code>VARCHAR(22)</code>.</td>
+        </tr>
+        <tr>
+          <td>Schema <code>dbo.</code> + manutenção de <code>BETWEEN 1 AND 11</code></td>
+          <td>Sem qualificação de schema. Avaliado também filtro <code>&lt;&gt; 101</code>, descartado por ser negação não-SARGable.</td>
+          <td>Mantém o filtro como range contínuo (SARGable, ideal para eventual índice futuro) e elimina resolução implícita de schema.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Observação ASYNC_NETWORK_IO -->
+    <div class="flow-box">
+      <strong class="title">Observação sobre <code>ASYNC_NETWORK_IO</code> (60% do tempo — Excel • 24x/dia)</strong>
+      Como a planilha consome 885.644 linhas diretamente do banco, parte do tempo total permanece atrelada à velocidade de consumo do Excel.
+      Evoluções opcionais futuras: (1) retornar <code>CAST(PD.PRDP_DT_ULTCOMPRA AS DATE)</code> formatando no Excel; (2) remover o <code>ORDER BY</code> se a ordenação puder ser feita no Excel/Power Query; (3) avaliar filtro de itens com estoque zerado; ou (4) desacoplar via exportação agendada (CSV) / réplica de leitura.
+    </div>
+
+    <!-- Rodapé Oficial -->
+    <div class="footer">
+      <span>Otimização de Query (SQL Server) &nbsp;|&nbsp; Cosmos_v14b (PRODUTO_DEPOSITO × PRODUTO_MESTRE)</span>
+      <span>Pague Menos &nbsp;|&nbsp; Time DBA &nbsp;|&nbsp; 10/12/2026</span>
+    </div>
+
+  </div>
+
+  <script>
+    const optimizedSQL = `USE Cosmos_v14b;
+
+SELECT
+    PD.DEPO_CD_DEPOSITO AS CD,
+    CONCAT(
+        CAST(PD.PRME_CD_PRODUTO AS VARCHAR(12)),
+        CAST(PM.PRME_NR_DV AS VARCHAR(10))
+    ) AS CODDV,
+    CAST(FLOOR(PD.PRDP_QT_ESTOQATUAL) AS INT) AS QTD_EST_ATUAL,
+    CAST(FLOOR(PD.PRDP_QT_ESTOQATUAL - PD.PRDP_QT_ESTRES) AS INT) AS QTD_EST_DISP,
+    CONVERT(VARCHAR(10), PD.PRDP_DT_ULTCOMPRA, 103) AS DAT_ULT_COMPRA
+FROM dbo.PRODUTO_DEPOSITO AS PD WITH (NOLOCK)
+JOIN dbo.PRODUTO_MESTRE AS PM WITH (NOLOCK)
+    ON PM.PRME_CD_PRODUTO = PD.PRME_CD_PRODUTO
+WHERE PD.DEPO_CD_DEPOSITO BETWEEN 1 AND 11
+ORDER BY
+    PD.DEPO_CD_DEPOSITO,
+    PD.PRDP_DT_ULTCOMPRA DESC,
+    PD.PRME_CD_PRODUTO
+OPTION (HASH JOIN);`;
+
+    function copyOptimized() {
+      navigator.clipboard.writeText(optimizedSQL).then(() => {
+        const btn = document.getElementById('copyBtn');
+        btn.textContent = '✓ Copiado!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = 'Copiar Query Otimizada';
+          btn.classList.remove('copied');
+        }, 2000);
+      });
+    }
+  </script>
+</body>
+</html>

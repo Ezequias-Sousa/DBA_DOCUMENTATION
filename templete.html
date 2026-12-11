@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Análise de desempenho de queries - ApiEstoqueEndereco (30/11/2026)</title>
+<style>
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 8.55pt;
+    line-height: 1.3;
+    color: #1b1f3b;
+    background: #e5e7eb;
+  }
+  @media print {
+    body {
+      background: #ffffff;
+    }
+    .page {
+      margin: 0 !important;
+      box-shadow: none !important;
+      height: 297mm;
+      max-height: 297mm;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+    .page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+  }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    background: #ffffff;
+    margin: 12px auto;
+    padding: 9mm 14.5mm 9mm 14.5mm;
+    position: relative;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .page-content {
+    flex: 1;
+  }
+  /* Header */
+  .header {
+    margin-bottom: 6px;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 4.5px;
+  }
+  .logo img {
+    height: 30px;
+    width: auto;
+    display: block;
+  }
+  .header-meta {
+    text-align: right;
+    font-size: 7.9pt;
+    line-height: 1.28;
+  }
+  .header-meta .meta-title {
+    color: #5b6078;
+  }
+  .header-meta .meta-sub {
+    color: #0000c1;
+    font-weight: 700;
+  }
+  .header-bar {
+    display: flex;
+    height: 2.5px;
+    width: 100%;
+  }
+  .header-bar .bar-red {
+    width: 21%;
+    background-color: #e31837;
+  }
+  .header-bar .bar-blue {
+    width: 79%;
+    background-color: #0000c1;
+  }
+
+  /* Titles */
+  h1 {
+    font-size: 16pt;
+    font-weight: 700;
+    color: #0000c1;
+    margin: 4px 0 1px 0;
+    letter-spacing: -0.3px;
+  }
+  .subtitle {
+    font-size: 8.9pt;
+    color: #5b6078;
+    margin: 0 0 6px 0;
+  }
+  h2 {
+    font-size: 10.3pt;
+    font-weight: 700;
+    color: #0000c1;
+    margin: 7px 0 3.5px 0;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 1.5px;
+  }
+  h3 {
+    font-size: 8.8pt;
+    font-weight: 700;
+    color: #1b1f3b;
+    margin: 5.5px 0 2px 0;
+  }
+  p {
+    margin: 0 0 4px 0;
+  }
+
+  /* Info Table (Top) */
+  table.info-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 6px;
+    font-size: 7.95pt;
+    border-top: 1px solid #d1d5db;
+    border-bottom: 1px solid #d1d5db;
+  }
+  table.info-table td {
+    padding: 2.8px 6px;
+    border-bottom: 1px solid #e5e7eb;
+    vertical-align: top;
+  }
+  table.info-table td.label {
+    width: 27%;
+    background-color: #f1f4f9;
+    font-weight: 700;
+    color: #1b1f3b;
+  }
+  table.info-table td.val {
+    background-color: #ffffff;
+    color: #1b1f3b;
+  }
+
+  /* Parecer Box (APROVAR = Green) */
+  .parecer-box {
+    background-color: #f0fdf4;
+    border: 1px solid #86efac;
+    border-left: 4.5px solid #16a34a;
+    padding: 6px 10px;
+    margin: 5px 0 6px 0;
+  }
+  .parecer-title {
+    font-size: 9.6pt;
+    font-weight: 700;
+    color: #166534;
+    margin-bottom: 2px;
+    text-transform: uppercase;
+  }
+  .parecer-text {
+    font-size: 8.15pt;
+    color: #1b1f3b;
+    margin: 0;
+    line-height: 1.3;
+  }
+
+  /* Flow Box */
+  .flow-box {
+    background-color: #f4f6fa;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #0000c1;
+    padding: 5px 8px;
+    margin: 4px 0 6px 0;
+    font-size: 7.85pt;
+  }
+  .flow-steps {
+    display: flex;
+    justify-content: space-between;
+    gap: 5px;
+    margin-top: 3px;
+  }
+  .flow-step {
+    flex: 1;
+    background: #ffffff;
+    border: 1px solid #dbe2ef;
+    border-radius: 4px;
+    padding: 3.5px 5.5px;
+  }
+  .flow-step-title {
+    font-weight: 700;
+    color: #0000c1;
+    font-size: 7.75pt;
+    margin-bottom: 1.5px;
+  }
+  .flow-step-desc {
+    font-size: 7.35pt;
+    color: #334155;
+    line-height: 1.22;
+  }
+
+  /* Lists */
+  ul {
+    margin: 2px 0 5px 0;
+    padding-left: 15px;
+  }
+  li {
+    margin-bottom: 2.2px;
+  }
+
+  /* Data Tables */
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 3px 0 4.5px 0;
+    font-size: 7.7pt;
+  }
+  table.data-table th {
+    background-color: #0000c1;
+    color: #ffffff;
+    font-weight: 700;
+    padding: 3.4px 5px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  table.data-table th.num,
+  table.data-table td.num {
+    text-align: right;
+    white-space: nowrap;
+  }
+  table.data-table td {
+    padding: 2.6px 5px;
+    border-bottom: 1px solid #e5e7eb;
+    vertical-align: middle;
+  }
+  table.data-table tr:nth-child(even) td {
+    background-color: #f4f6fa;
+  }
+  .q-name {
+    font-weight: 700;
+    color: #1b1f3b;
+    font-size: 7.65pt;
+  }
+  .q-sql {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 6.95pt;
+    color: #475569;
+    display: block;
+    line-height: 1.15;
+  }
+
+  /* Badges */
+  .badge-ok {
+    background: #dcfce7;
+    color: #166534;
+    font-weight: 700;
+    padding: 0.5px 4px;
+    border-radius: 3px;
+    font-size: 7.1pt;
+    white-space: nowrap;
+  }
+  .badge-warn {
+    background: #fef3c7;
+    color: #92400e;
+    font-weight: 700;
+    padding: 0.5px 4px;
+    border-radius: 3px;
+    font-size: 7.1pt;
+    white-space: nowrap;
+  }
+  .badge-info {
+    background: #e0f2fe;
+    color: #075985;
+    font-weight: 700;
+    padding: 0.5px 4px;
+    border-radius: 3px;
+    font-size: 7.1pt;
+    white-space: nowrap;
+  }
+
+  /* Notes & Code */
+  .note {
+    font-size: 7.45pt;
+    color: #5b6078;
+    line-height: 1.24;
+    margin-top: 2px;
+  }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 7.55pt;
+    color: #1b1f3b;
+    background: #f1f5f9;
+    padding: 0 2.5px;
+    border-radius: 2px;
+  }
+  pre.sql-box {
+    background-color: #f4f6fa;
+    border: 1px solid #d1d5db;
+    padding: 4.5px 7.5px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 7.15pt;
+    line-height: 1.22;
+    color: #1b1f3b;
+    margin: 2.5px 0 4px 0;
+    white-space: pre-wrap;
+  }
+
+  /* Footer */
+  .footer {
+    border-top: 1px solid #d1d5db;
+    padding-top: 4px;
+    margin-top: 4px;
+    font-size: 7.55pt;
+    color: #5b6078;
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== PÁGINA 1 ==================== -->
+<div class="page">
+  <div class="page-content">
+    <div class="header">
+      <div class="header-top">
+        <div class="logo">
+          <img src="data:image/png;base64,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" alt="Pague Menos">
+        </div>
+        <div class="header-meta">
+          <div class="meta-title">Análise de desempenho de queries — Teste de Carga (k6 + XE)</div>
+          <div class="meta-sub">Homologação (STG) &nbsp;|&nbsp; Emitido em 30/11/2026</div>
+        </div>
+      </div>
+      <div class="header-bar"><div class="bar-red"></div><div class="bar-blue"></div></div>
+    </div>
+
+    <h1>Análise de desempenho de queries</h1>
+    <div class="subtitle">GMUD da aplicação <strong>ApiEstoqueEndereco</strong> &nbsp;|&nbsp; Teste de Carga em Homologação (STG — 7.063 requisições / 80 VUs)</div>
+
+    <table class="info-table">
+      <tr>
+        <td class="label">Aplicação (ApplicationName)</td>
+        <td class="val"><code>ApiEstoqueEndereco</code> (Nome próprio na connection string — <strong>OK</strong>; tags APM Datadog <code>api-estoque-endereco</code> presentes)</td>
+      </tr>
+      <tr>
+        <td class="label">Banco e Ambiente</td>
+        <td class="val"><code>Cosmos_v14b</code> (STG, SQL Server 2019, <strong>compat 150</strong> na coleta às 10:37:23; Produção opera em <strong>compat 100</strong>)</td>
+      </tr>
+      <tr>
+        <td class="label">Carga Aplicada (QA / k6)</td>
+        <td class="val"><strong>7.063 requisições HTTP</strong> em <strong>8 min 02 s</strong> (~<strong>14,65 req/s</strong>), pico de <strong>80 VUs</strong>, 100% sucesso (0% erro; p95 = 136,7 ms; p99 = 279,1 ms; máx = 1,29 s)</td>
+      </tr>
+      <tr>
+        <td class="label">Fonte e Janela do XE</td>
+        <td class="val"><strong>Extended Events</strong> (<code>dbo.ZXE_xe_teste_ApiEstoqueEndereco</code>, v8) &nbsp;|&nbsp; Janela: <code>10:22:24</code> a <code>10:32:46</code> (10 min 22 s; carga k6: <code>10:23:09</code>–<code>10:31:08</code>)</td>
+      </tr>
+      <tr>
+        <td class="label">Volume Capturado no Banco</td>
+        <td class="val"><strong>77.858 eventos</strong> / <strong>77.786 RPC+batch</strong> &nbsp;|&nbsp; <strong>28.838 ms (28,8 s) de CPU</strong> &nbsp;|&nbsp; <strong>2.068.668 leituras lógicas</strong> &nbsp;|&nbsp; Apenas <strong>6 eventos &gt; 500 ms</strong></td>
+      </tr>
+    </table>
+
+    <div class="parecer-box">
+      <div class="parecer-title">PARECER: APROVAR</div>
+      <p class="parecer-text">
+        A aplicação <strong>ApiEstoqueEndereco</strong> passou com folga no teste de carga de <strong>7.063 requisições (14,65 req/s, 80 VUs, 0% erro)</strong> e cumpriu <strong>100% dos critérios do time de DBA</strong>: custo computacional <strong>baixo</strong> em todas as 10 queries (~4,08 ms de CPU e ~292 leituras lógicas por requisição), <strong>zero parâmetros <code>nvarchar</code>, <code>varchar(8000)</code> ou <code>MAX</code></strong>, <code>ApplicationName</code> próprio, nenhuma má prática grave, nenhuma conversão implícita da aplicação no Plan Cache e nenhum recurso incompatível com o <code>compat 100</code> da produção.
+      </p>
+    </div>
+
+    <h2>1. Storytelling do Trace: Anatomia de 1 Requisição de Movimentação (7.063 ciclos)</h2>
+    <p>
+      Os números do Extended Events fecham 1:1 com o relatório do k6: para as <strong>7.063 requisições HTTP</strong> (mais 2 requisições de aquecimento às <code>10:22:24</code>, totalizando <strong>7.065 execuções</strong> do fluxo de movimentação), cada chamada dispara exatamente <strong>5 queries de negócio</strong> (+ 5 <code>set context_info</code> do Datadog = 35.352), além de uma rotina de polling em background (28 execuções em ~10 min, ~2,7/min) que busca notas elegíveis via tabela temporária <code>#NotasElegiveis</code>:
+    </p>
+    <div class="flow-box">
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="flow-step-title">1. Validação &amp; Leitura (3 SELECTs)</div>
+          <div class="flow-step-desc">
+            &bull; <strong>Q3:</strong> Busca endereço completo (17 leit.)<br>
+            &bull; <strong>Q2:</strong> <code>COUNT(1)</code> psicotrópico/zona (3 leit.)<br>
+            &bull; <strong>Q6:</strong> Saldo atual em <code>ENDERECO_PRODUTO</code> (3 leit.)
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-title">2. Atualização Atômica (Q1 — Dominante)</div>
+          <div class="flow-step-desc">
+            <code>UPDATE ENDERECO_PRODUTO</code> com <code>OUTPUT INTO @Resultado</code> + <code>SELECT @Resultado</code>:<br>
+            <strong>2,81 ms CPU</strong> (68,8% do total) e <strong>264 leit./exec</strong> (90% das leituras do trace).
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-title">3. Histórico + Polling Paralelo</div>
+          <div class="flow-step-desc">
+            &bull; <strong>Q4:</strong> <code>INSERT ENDERECO_PRODUTO_MOVIMENTACAO</code> (5 leit., 0,18 ms CPU).<br>
+            &bull; <strong>Q7 (Polling):</strong> <code>#NotasElegiveis</code> (28 exec., 3,29 ms CPU, 262 leit./exec — 0,3% da CPU).
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2>2. Custo Computacional por Query e Projeção de Escala</h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 3%;">#</th>
+          <th style="width: 46%;">Query (operação e assinatura SQL no XE)</th>
+          <th class="num" style="width: 7%;">Exec.</th>
+          <th class="num" style="width: 8%;">CPU Tot.</th>
+          <th class="num" style="width: 7%;">CPU/ex</th>
+          <th class="num" style="width: 6%;">% CPU</th>
+          <th class="num" style="width: 13%;">Dur. méd./máx. (ms)</th>
+          <th class="num" style="width: 5%;">Leit.</th>
+          <th class="num" style="width: 5%;">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1</strong></td>
+          <td><span class="q-name">UPDATE ENDERECO_PRODUTO + OUTPUT @Resultado</span><span class="q-sql">DECLARE @Resultado TABLE... UPDATE ENDERECO_PRODUTO SET ESTOQUE_ATUAL=... OUTPUT INTO @Resultado WHERE PRME_CD_PRODUTO=@CodigoProduto...</span></td>
+          <td class="num">7.065</td>
+          <td class="num">19.837 ms</td>
+          <td class="num">2,81 ms</td>
+          <td class="num">68,8%</td>
+          <td class="num">9,7 / 1.260,9</td>
+          <td class="num">264</td>
+          <td class="num"><span class="badge-ok">OK</span></td>
+        </tr>
+        <tr>
+          <td><strong>2</strong></td>
+          <td><span class="q-name">SELECT COUNT(1) validação psicotrópico/zona</span><span class="q-sql">SELECT COUNT(1) FROM (SELECT ID_ITEM FROM ENDERECO_PRODUTO UNION ALL SELECT ID_ITEM FROM ITEM) JOIN PRODUTO_MESTRE...</span></td>
+          <td class="num">7.065</td>
+          <td class="num">4.210 ms</td>
+          <td class="num">0,60 ms</td>
+          <td class="num">14,6%</td>
+          <td class="num">0,8 / 49,3</td>
+          <td class="num">3</td>
+          <td class="num"><span class="badge-ok">OK</span></td>
+        </tr>
+        <tr>
+          <td><strong>3</strong></td>
+          <td><span class="q-name">SELECT endereço por rua/estante/nível/item</span><span class="q-sql">SELECT ENPR.ID_ENDERECO_PRODUTO_DEPOSITO... FROM ESTACAO JOIN ESTANTE JOIN NIVEL JOIN ITEM JOIN ENDERECO_PRODUTO WHERE RUA=@Rua...</span></td>
+          <td class="num">7.063</td>
+          <td class="num">1.591 ms</td>
+          <td class="num">0,23 ms</td>
+          <td class="num">5,5%</td>
+          <td class="num">0,3 / 131,1</td>
+          <td class="num">17</td>
+          <td class="num"><span class="badge-ok">OK</span></td>
+        </tr>
+        <tr>
+          <td><strong>4</strong></td>
+          <td><span class="q-name">INSERT ENDERECO_PRODUTO_MOVIMENTACAO</span><span class="q-sql">INSERT INTO ENDERECO_PRODUTO_MOVIMENTACAO (PRODUTO, END_ORIGEM, END_DESTINO, QTD_MOVIMENTOU...) VALUES (...)</span></td>
+          <td class="num">7.065</td>
+          <td class="num">1.295 ms</td>
+          <td class="num">0,18 ms</td>
+          <td class="num">4,5%</td>
+          <td class="num">0,2 / 214,5</td>
+          <td class="num">5</td>
+          <td class="num"><span class="badge-ok">OK</span></td>
+        </tr>
+        <tr>
+          <td><strong>5</strong></td>
+          <td><span class="q-name">set context_info (APM Datadog)</span><span class="q-sql">set context_info @dd_trace_context (precede cada query de negócio)</span></td>
+          <td class="num">35.352</td>
+          <td class="num">1.248 ms</td>
+          <td class="num">0,04 ms</td>
+          <td class="num">4,3%</td>
+          <td class="num">0,0 / 121,6</td>
+          <td class="num">0</td>
+          <td class="num"><span class="badge-ok">APM</span></td>
+        </tr>
+        <tr>
+          <td><strong>6</strong></td>
+          <td><span class="q-name">SELECT saldo atual (ENDERECO_PRODUTO)</span><span class="q-sql">SELECT ISNULL(ESTOQUE_ATUAL,0)... FROM ENDERECO_PRODUTO WITH(NOLOCK) WHERE PRME_CD_PRODUTO=@CodigoProduto AND ID_ENDERECO...</span></td>
+          <td class="num">7.065</td>
+          <td class="num">503 ms</td>
+          <td class="num">0,07 ms</td>
+          <td class="num">1,7%</td>
+          <td class="num">0,4 / 601,5</td>
+          <td class="num">3</td>
+          <td class="num"><span class="badge-ok">OK</span></td>
+        </tr>
+        <tr>
+          <td><strong>7</strong></td>
+          <td><span class="q-name">Polling #NotasElegiveis (NOTA_ENTR_CAB/DET/LOTE)</span><span class="q-sql">SELECT NEC.NECA_SQ_NOTAFISCAL... INTO #NotasElegiveis FROM NOTA_ENTR_CAB WHERE NECA_DH_PROCESSOU_STAGE IS NULL...</span></td>
+          <td class="num">28</td>
+          <td class="num">92 ms</td>
+          <td class="num">3,29 ms</td>
+          <td class="num">0,3%</td>
+          <td class="num">4,9 / 16,8</td>
+          <td class="num">262</td>
+          <td class="num"><span class="badge-ok">OK</span></td>
+        </tr>
+        <tr>
+          <td><strong>8</strong></td>
+          <td><span class="q-name">sp_reset_connection (Pool ADO.NET)</span><span class="q-sql">exec sp_reset_connection</span></td>
+          <td class="num">7.077</td>
+          <td class="num">62 ms</td>
+          <td class="num">0,01 ms</td>
+          <td class="num">0,2%</td>
+          <td class="num">0,0 / 0,1</td>
+          <td class="num">0</td>
+          <td class="num"><span class="badge-ok">Infra</span></td>
+        </tr>
+        <tr>
+          <td><strong>9</strong></td>
+          <td><span class="q-name">SELECT endereço por IdEndereco (aquecimento)</span><span class="q-sql">SELECT ENPR.ID_ENDERECO_PRODUTO_DEPOSITO... FROM ENDERECO_PRODUTO JOIN ITEM... WHERE ID_ENDERECO_PRODUTO_DEPOSITO=@IdEndereco</span></td>
+          <td class="num">4</td>
+          <td class="num">0 ms</td>
+          <td class="num">0,00 ms</td>
+          <td class="num">0,0%</td>
+          <td class="num">0,2 / 0,2</td>
+          <td class="num">12</td>
+          <td class="num"><span class="badge-ok">OK</span></td>
+        </tr>
+        <tr>
+          <td><strong>10</strong></td>
+          <td><span class="q-name">SELECT DESCRICAO_TIPO_MOVIMENTACAO</span><span class="q-sql">SELECT DTMO.ID FROM DESCRICAO_TIPO_MOVIMENTACAO WITH(NOLOCK) WHERE FLAG_ATIVO=1 AND ORIGEM_MOVIMENTACAO=@TipoMovimentacao</span></td>
+          <td class="num">2</td>
+          <td class="num">0 ms</td>
+          <td class="num">0,00 ms</td>
+          <td class="num">0,0%</td>
+          <td class="num">0,1 / 0,1</td>
+          <td class="num">2</td>
+          <td class="num"><span class="badge-ok">OK</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">
+      <strong>Custo por Requisição HTTP (7.065 fluxos):</strong> <strong>~3,89 ms de CPU de negócio</strong> (<strong>~4,08 ms</strong> com APM/pool), <strong>~292 leituras lógicas</strong> (~2,3 MB) e duração somada de banco de <strong>~11,4 ms</strong> (compatível com a mediana HTTP de 30,5 ms no k6). <strong>Projeção linear (base STG):</strong> a cada <strong>10.000 requisições</strong>, ~40,8 s de CPU e ~2,92 milhões de leituras. <strong>Polling Q7 (~2,7 exec/min):</strong> ~3.888 exec/dia &approx; apenas ~12,8 s de CPU/dia e ~1,0 milhão de leituras/dia.
+    </p>
+  </div>
+
+  <div class="footer">
+    <span>Análise de desempenho de queries (STG) &nbsp;|&nbsp; ApiEstoqueEndereco &nbsp;|&nbsp; Teste de Carga 30/11/2026</span>
+    <span>Página 1 de 4</span>
+  </div>
+</div>
+
+<!-- ==================== PÁGINA 2 ==================== -->
+<div class="page">
+  <div class="page-content">
+    <div class="header">
+      <div class="header-top">
+        <div class="logo">
+          <img src="data:image/png;base64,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" alt="Pague Menos">
+        </div>
+        <div class="header-meta">
+          <div class="meta-title">Análise de desempenho de queries — Teste de Carga (k6 + XE)</div>
+          <div class="meta-sub">Homologação (STG) &nbsp;|&nbsp; Emitido em 30/11/2026</div>
+        </div>
+      </div>
+      <div class="header-bar"><div class="bar-red"></div><div class="bar-blue"></div></div>
+    </div>
+
+    <h2>3. Auditoria de Tipos de Parâmetros, Más Práticas e Correlação k6 x Banco</h2>
+    <p>
+      <strong>100% das 10 queries estão conformes com a regra de tipagem do time:</strong> não há nenhum parâmetro <code>nvarchar</code>, <code>varchar(8000)</code> ou <code>MAX</code> em todo o trace. Todos os parâmetros textuais foram declarados como <code>varchar(n)</code> dimensionados:
+    </p>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 24%;">Query</th>
+          <th style="width: 47%;">Parâmetros Declarados (amostra do XE)</th>
+          <th style="width: 17%;">Onde são usados</th>
+          <th style="width: 12%;">Situação</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Q1</strong> (UPDATE ENDERECO_PRODUTO)</td>
+          <td><code>@CodigoProduto int, @EnderecoId int, @Quantidade int, @Usuario int, @AtualizarDataValidade bit, @DataValidade varchar(4)</code></td>
+          <td><code>WHERE</code> (int) e <code>SET</code> (varchar(4))</td>
+          <td><span class="badge-ok">Adequado</span></td>
+        </tr>
+        <tr>
+          <td><strong>Q2</strong> (SELECT COUNT psicotrópico)</td>
+          <td><code>@CodigoProduto int, @IdEnderecoOrigem int, @IdEnderecoDestino int, @IdItemDestino int</code></td>
+          <td><code>WHERE</code> / <code>JOIN</code> (int)</td>
+          <td><span class="badge-ok">Adequado</span></td>
+        </tr>
+        <tr>
+          <td><strong>Q3</strong> (SELECT endereço por Rua)</td>
+          <td><code>@Rua varchar(4), @Deposito int, @CodigoEstante int, @CodigoNivel int, @CodigoItem int, @CodigoProduto int</code></td>
+          <td><code>WHERE</code> (varchar(4), int)</td>
+          <td><span class="badge-ok">Adequado</span></td>
+        </tr>
+        <tr>
+          <td><strong>Q4</strong> (INSERT MOVIMENTACAO)</td>
+          <td><code>@DataValidade varchar(4), @ENDERECO_ORIGEM_COMPLETO varchar(30), @ENDERECO_DESTINO_COMPLETO varchar(30), @IdItemOperacao bigint</code>, demais <code>int</code></td>
+          <td><code>VALUES</code></td>
+          <td><span class="badge-ok">Adequado</span></td>
+        </tr>
+        <tr>
+          <td><strong>Q6, Q7, Q9</strong> (SELECTs diversos)</td>
+          <td><code>@CodigoProduto int, @EnderecoId int, @CentroDistribuicaoId int, @IdEndereco int, @Deposito int</code></td>
+          <td><code>WHERE</code> (int)</td>
+          <td><span class="badge-ok">Adequado</span></td>
+        </tr>
+        <tr>
+          <td><strong>Q10</strong> (SELECT TIPO_MOVIMENTACAO)</td>
+          <td><code>@TipoMovimentacao varchar(100)</code></td>
+          <td><code>WHERE</code> (varchar(100))</td>
+          <td><span class="badge-ok">Adequado</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <ul>
+      <li><strong>Correlação exata entre k6 e Extended Events:</strong> O pico máximo de resposta HTTP relatado pelo QA foi de <strong>1,29 s</strong> — que corresponde exatamente ao pico máximo da Query 1 no SQL Server (<strong>1.260,9 ms</strong>), enquanto em todo o teste de 77.786 execuções houve apenas <strong>6 eventos acima de 500 ms</strong> (0,008% das execuções). O p95 de 136,7 ms e p99 de 279,1 ms confirmam estabilidade sob pico de 80 VUs.</li>
+      <li><strong>Observação de qualidade sobre a Q7 (Polling <code>#NotasElegiveis</code>):</strong> Esta é exatamente a query otimizada do caso de referência da skill (materialização em <code>#NotasElegiveis</code> sem o filtro <code>OR</code> com parâmetro nulo). Manteve excelente desempenho: <strong>3,29 ms de CPU</strong> e <strong>262 leituras/exec</strong> (contra os 668 ms e 14.813 leituras do passado).</li>
+      <li><strong>Pontos informativos (sem bloqueio):</strong> Uso de <code>WITH(NOLOCK)</code> nas consultas de leitura (Q2, Q3, Q6, Q7, Q9, Q10) e predicado <code>ZOSE.TIPO_AREA &lt;&gt; 'F'</code> na Q2 (tabela pequena, apenas 3 leituras/exec).</li>
+    </ul>
+
+    <h2>4. Conversões Implícitas e CPU do Servidor (Ring Buffer)</h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Fase da Coleta (Ring Buffer — 1 amostra/min)</th>
+          <th class="num">Amostras</th>
+          <th class="num">SQL Server (média)</th>
+          <th class="num">Faixa SQL</th>
+          <th class="num">Outros Processos (média)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Antes do teste (15 min)</td>
+          <td class="num">15</td>
+          <td class="num">33,9%</td>
+          <td class="num">27% a 41%</td>
+          <td class="num">4,7%</td>
+        </tr>
+        <tr>
+          <td><strong>Durante (atividade: 7.063 reqs / 80 VUs)</strong></td>
+          <td class="num"><strong>11</strong></td>
+          <td class="num"><strong>40,2%</strong></td>
+          <td class="num"><strong>25% a 60%</strong></td>
+          <td class="num"><strong>5,8%</strong></td>
+        </tr>
+        <tr>
+          <td>Depois (4 amostras — inclui coleta às 10:36)</td>
+          <td class="num">4</td>
+          <td class="num">48,5%</td>
+          <td class="num">32% a 65%</td>
+          <td class="num">4,2%</td>
+        </tr>
+      </tbody>
+    </table>
+    <ul>
+      <li><strong>Análise da CPU:</strong> A carga do teste de <strong>28,8 s de CPU distribuídos em 482 s</strong> (8 min 02 s) representa apenas <strong>~60 ms de CPU por segundo</strong> (menos de 6% de 1 único núcleo). Portanto, a variação de média de 33,9% para 40,2% (faixa 25%–60%) durante a janela reflete majoritariamente outras cargas concorrentes no servidor compartilhado de STG (como as rotinas de NF-e no Plan Cache abaixo), e não saturação pela <code>ApiEstoqueEndereco</code>.</li>
+      <li><strong>Conversões Implícitas no Plan Cache (<code>Cosmos_v14b</code>):</strong> Dos 300 planos candidatos analisados, 49 apresentaram avisos, porém <strong>nenhum pertence às queries da <code>ApiEstoqueEndereco</code></strong> (nenhum toca <code>ENDERECO_PRODUTO</code>, <code>ENDERECO_PRODUTO_MOVIMENTACAO</code> ou <code>NOTA_ENTR_CAB</code>). Os avisos do cache são de outras rotinas do banco (ex.: <code>tbNfeXml</code>/<code>tbInfNFe</code> com CPU médio de até 12.249 ms, <code>TRANSF_CAB</code>/<code>VENDA_CAB</code> e <code>FLUIG_DEBITO_FORNECEDOR</code>).</li>
+    </ul>
+  </div>
+
+  <div class="footer">
+    <span>Análise de desempenho de queries (STG) &nbsp;|&nbsp; ApiEstoqueEndereco &nbsp;|&nbsp; Teste de Carga 30/11/2026</span>
+    <span>Página 2 de 4</span>
+  </div>
+</div>
+
+<!-- ==================== PÁGINA 3 ==================== -->
+<div class="page">
+  <div class="page-content">
+    <div class="header">
+      <div class="header-top">
+        <div class="logo">
+          <img src="data:image/png;base64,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" alt="Pague Menos">
+        </div>
+        <div class="header-meta">
+          <div class="meta-title">Análise de desempenho de queries — Teste de Carga (k6 + XE)</div>
+          <div class="meta-sub">Homologação (STG) &nbsp;|&nbsp; Emitido em 30/11/2026</div>
+        </div>
+      </div>
+      <div class="header-bar"><div class="bar-red"></div><div class="bar-blue"></div></div>
+    </div>
+
+    <h2>5. Oportunidades de Otimização (Recomendações Opcionais — Sem Bloqueio)</h2>
+    <p class="note">
+      Nenhuma query ultrapassou os limites de custo ou apresentou prática grave. As sugestões abaixo são <strong>hipóteses de melhoria contínua</strong> para reduzir ainda mais o custo em cenários de crescimento de volume (requerem validação em plano de execução real e <code>SET STATISTICS IO, TIME ON</code>).
+    </p>
+
+    <h3>5.1 Investigar as 264 leituras/exec do <code>UPDATE ENDERECO_PRODUTO</code> (Q1 — 68,8% da CPU e 90% das leituras)</h3>
+    <p>
+      A Query 1 executa um <code>UPDATE</code> pontual por <code>PRME_CD_PRODUTO = @CodigoProduto AND ID_ENDERECO_PRODUTO_DEPOSITO = @EnderecoId</code>, mas realiza em média <strong>264 leituras lógicas</strong> por execução (com pico de 659 leituras e duração máxima de 1.260,9 ms — responsável por <strong>90% de todas as leituras do teste</strong>: 1.863.215 de 2.068.668). Em um <code>UPDATE</code> por chave, 264 leituras geralmente indicam: (a) manutenção de vários índices secundários ou triggers na tabela <code>ENDERECO_PRODUTO</code>, ou (b) ausência de índice composto adequado para <code>(ID_ENDERECO_PRODUTO_DEPOSITO, PRME_CD_PRODUTO)</code>. Vale conferir o plano real e os triggers de <code>ENDERECO_PRODUTO</code> em oportunidade futura.
+    </p>
+
+    <h3>5.2 Eliminar a Consulta Prévia de Saldo (Q6 — 7.065 execuções)</h3>
+    <p>
+      A Query 6 (<code>SELECT ISNULL(ESTOQUE_ATUAL, 0) AS EstoqueAnterior, ISNULL(ESTOQUE_ATUAL, 0) AS EstoqueAtual, DATA_VALIDADE_PRODUTO FROM ENDERECO_PRODUTO WHERE PRME_CD_PRODUTO = @CodigoProduto AND ID_ENDERECO_PRODUTO_DEPOSITO = @EnderecoId</code>) lê exatamente os mesmos campos que a Query 1 já devolve atomicamente via <code>OUTPUT INSERTED.ESTOQUE_ANTERIOR, INSERTED.ESTOQUE_ATUAL, INSERTED.DATA_VALIDADE_PRODUTO INTO @Resultado</code>. Caso a Q6 não seja necessária para uma regra de bloqueio prévio antes do <code>UPDATE</code>, sua remoção economiza 7.065 idas ao banco (e 7.065 <code>set context_info</code>).
+    </p>
+
+    <h3>5.3 Trocar <code>SELECT COUNT(1)</code> por <code>IF EXISTS(...)</code> na Validação de Psicotrópico (Q2 — 14,6% da CPU)</h3>
+    <p>
+      A Query 2 responde por <strong>14,6% da CPU total</strong> (4.210 ms em 7.065 execuções) apenas para contar se existe algum endereço/item fora da área <code>'F'</code> para produto psicotrópico. Caso o código da API teste apenas <code>count &gt; 0</code> (existência), trocar por <code>SELECT CASE WHEN EXISTS (...) THEN 1 ELSE 0 END</code> permite ao SQL Server parar na primeira linha encontrada (<em>short-circuit</em>):
+    </p>
+    <pre class="sql-box">-- Hipótese de reescrita para Q2 (caso a API valide apenas existência > 0):
+SELECT CASE WHEN EXISTS (
+    SELECT 1
+    FROM (
+        SELECT ENPR.ID_ITEM AS IdItem
+        FROM Cosmos_v14b.dbo.ENDERECO_PRODUTO AS ENPR WITH(NOLOCK)
+        WHERE ENPR.ID_ENDERECO_PRODUTO_DEPOSITO IN (@IdEnderecoOrigem, @IdEnderecoDestino)
+        UNION ALL
+        SELECT ITDE.ID_ITEM AS IdItem
+        FROM Cosmos_v14b.dbo.ITEM AS ITDE WITH(NOLOCK)
+        WHERE ITDE.ID_ITEM = @IdItemDestino
+    ) AS ALVO
+    INNER JOIN Cosmos_v14b.dbo.PRODUTO_MESTRE AS PRME WITH(NOLOCK) ON PRME.PRME_CD_PRODUTO = @CodigoProduto
+    INNER JOIN Cosmos_v14b.dbo.ITEM           AS ITEM WITH(NOLOCK) ON ITEM.ID_ITEM = ALVO.IdItem
+    INNER JOIN Cosmos_v14b.dbo.NIVEL          AS NIVE WITH(NOLOCK) ON NIVE.ID_NIVEL = ITEM.ID_NIVEL
+    INNER JOIN Cosmos_v14b.dbo.ESTANTE        AS ESTE WITH(NOLOCK) ON ESTE.ID_ESTANTE = NIVE.ID_ESTANTE
+    INNER JOIN Cosmos_v14b.dbo.ESTACAO        AS ESTA WITH(NOLOCK) ON ESTA.ID_ESTACAO = ESTE.ID_ESTACAO
+    LEFT  JOIN Cosmos_v14b.dbo.ZONA_SEPARACAO AS ZOSE WITH(NOLOCK) ON ZOSE.ID_ZONA = ESTA.ID_ZONA
+    WHERE PRME.TPLP_SG_PSICO IS NOT NULL AND ESTA.ID_ZONA IS NOT NULL AND ZOSE.TIPO_AREA &lt;&gt; 'F'
+) THEN 1 ELSE 0 END;</pre>
+
+    <h2>6. Sinalização de Compatibilidade com a Produção (<code>compat 100</code>)</h2>
+    <ul>
+      <li><strong>Varredura por texto (<code>checar_compat.py</code>):</strong> <strong>Nenhum recurso incompatível encontrado</strong> nas 10 queries do trace (todas utilizam sintaxe T-SQL plenamente suportada no nível 100: <code>DECLARE @Table TABLE</code>, <code>OUTPUT INTO</code>, <code>INTO #Temp</code>, <code>UNION ALL</code>, <code>ISNULL</code>, <code>CASE</code>, <code>DATEADD</code>).</li>
+      <li><strong>Nota informativa:</strong> Os custos foram medidos em STG com <code>Cosmos_v14b</code> em <code>compat 150</code> (estimador de cardinalidade novo); em Produção o banco opera em <code>compat 100</code> (estimador legado), onde planos podem diferir. Caso a GMUD contenha scripts <code>.sql</code> adicionais, rodar também o <code>checar_compat.py</code> sobre eles.</li>
+    </ul>
+  </div>
+
+  <div class="footer">
+    <span>Análise de desempenho de queries (STG) &nbsp;|&nbsp; ApiEstoqueEndereco &nbsp;|&nbsp; Teste de Carga 30/11/2026</span>
+    <span>Página 3 de 4</span>
+  </div>
+</div>
+
+<!-- ==================== PÁGINA 4 ==================== -->
+<div class="page">
+  <div class="page-content">
+    <div class="header">
+      <div class="header-top">
+        <div class="logo">
+          <img src="data:image/png;base64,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" alt="Pague Menos">
+        </div>
+        <div class="header-meta">
+          <div class="meta-title">Análise de desempenho de queries — Teste de Carga (k6 + XE)</div>
+          <div class="meta-sub">Homologação (STG) &nbsp;|&nbsp; Emitido em 30/11/2026</div>
+        </div>
+      </div>
+      <div class="header-bar"><div class="bar-red"></div><div class="bar-blue"></div></div>
+    </div>
+
+    <h2>7. Quadro de Separação: Fatos, Inferências e Hipóteses</h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 17%;">Categoria</th>
+          <th style="width: 83%;">Evidências e Limites desta Análise</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Fatos</strong><br><em>(medidos no XE e no relatório k6)</em></td>
+          <td>
+            &bull; Teste k6: <strong>7.063 requisições HTTP</strong> em 8 min 02 s (~14,65 req/s, pico 80 VUs), <strong>0% erro</strong>, latência média 50,5 ms, mediana 30,5 ms, p95 136,7 ms, p99 279,1 ms, máx 1,29 s.<br>
+            &bull; Extended Events (<code>dbo.ZXE_xe_teste_ApiEstoqueEndereco</code>): 77.858 eventos / 77.786 RPC+batch; CPU total 28.838 ms; 2.068.668 leituras; apenas 6 eventos &gt; 500 ms; <code>ApplicationName = ApiEstoqueEndereco</code>.<br>
+            &bull; <strong>0 parâmetros <code>nvarchar</code>, <code>varchar(8000)</code> ou <code>MAX</code></strong>; 0 avisos da aplicação nos 300 planos do Plan Cache; 0 achados no <code>checar_compat.py</code>.<br>
+            &bull; Query 1 (<code>UPDATE ENDERECO_PRODUTO</code>) concentrou 68,8% da CPU (2,81 ms/exec) e 90% das leituras (264 leit./exec), com pico de 1.260,9 ms.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Inferências</strong><br><em>(com base nos fatos)</em></td>
+          <td>
+            &bull; Custo unitário de ~4,08 ms de CPU e ~292 leituras por requisição HTTP (60 ms de CPU/s a 14,65 req/s, &lt;6% de 1 núcleo), indicando que a elevação de CPU do servidor para 40,2% (faixa 25%–60%) na janela reflete majoritariamente outras cargas do STG.<br>
+            &bull; O pico máximo HTTP de 1,29 s no k6 corresponde ao pico pontual de 1,26 s da Query 1 no banco de dados.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Hipóteses</strong><br><em>(precisam de plano, índices ou código)</em></td>
+          <td>
+            &bull; Causa das 264 leituras por execução na Query 1 (triggers ou índices secundários em <code>ENDERECO_PRODUTO</code>).<br>
+            &bull; Viabilidade funcional de remover a Q6 (leitura prévia de saldo) ou trocar <code>COUNT(1)</code> por <code>EXISTS</code> na Q2.<br>
+            &bull; Comportamento dos planos de execução sob o estimador de cardinalidade legado em <code>compat 100</code> na Produção.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>8. Decisão e Próximos Passos</h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 4%;">#</th>
+          <th style="width: 58%;">Ação Técnica</th>
+          <th style="width: 20%;">Responsável</th>
+          <th style="width: 18%;">Classificação</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1</strong></td>
+          <td><strong>Aprovar GMUD da <code>ApiEstoqueEndereco</code></strong> — todos os critérios de custo, tipagem de parâmetros, <code>ApplicationName</code>, conversões e compatibilidade 100 foram atendidos sob carga real de 7.063 requisições (80 VUs)</td>
+          <td>DBA / GMUD</td>
+          <td><span class="badge-ok">Aprovado</span></td>
+        </tr>
+        <tr>
+          <td><strong>2</strong></td>
+          <td>Caso a GMUD inclua scripts <code>.sql</code> de banco (DDL/procedures), executar <code>checar_compat.py</code> antes do deploy em Produção (<code>compat 100</code>)</td>
+          <td>Desenvolvimento / DBA</td>
+          <td><span class="badge-info">Verificação</span></td>
+        </tr>
+        <tr>
+          <td><strong>3</strong></td>
+          <td>Em melhoria contínua (backlog), inspecionar plano/triggers de <code>ENDERECO_PRODUTO</code> (264 leit./exec na Q1) e avaliar troca de <code>COUNT(1)</code> por <code>EXISTS</code> na Q2 (Seção 5)</td>
+          <td>Desenvolvimento / DBA</td>
+          <td><span class="badge-info">Recomendação</span></td>
+        </tr>
+        <tr>
+          <td><strong>4</strong></td>
+          <td>Encaminhar aos times donos os avisos severos de conversão implícita de <strong>outras aplicações</strong> detectados no cache do <code>Cosmos_v14b</code> (ex.: <code>tbNfeXml</code> com até 12,2 s de CPU médio e <code>TRANSF_CAB</code>)</td>
+          <td>DBA</td>
+          <td><span class="badge-warn">Fora do Escopo</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>9. Metodologia e Limites</h2>
+    <ul>
+      <li><strong>Fontes:</strong> Captura via <strong>Extended Events</strong> (<code>dbo.ZXE_xe_teste_ApiEstoqueEndereco</code>, procedure v8), processada por <code>analisar_trace.py</code> e <code>checar_compat.py</code>, correlacionada com os resultados do teste de carga k6 informados pelo QA (7.063 requisições, 80 VUs, 8 min 02 s).</li>
+      <li><strong>Limites:</strong> Os custos foram medidos no volume de dados do STG com o banco <code>Cosmos_v14b</code> em <code>compat 150</code>. A detecção de más práticas e recursos incompatíveis com <code>compat 100</code> é baseada em análise textual (primeiros 4.000 caracteres de cada query) e as sugestões da Seção 5 não foram validadas em plano de execução real.</li>
+    </ul>
+  </div>
+
+  <div class="footer">
+    <span>Análise de desempenho de queries (STG) &nbsp;|&nbsp; ApiEstoqueEndereco &nbsp;|&nbsp; Teste de Carga 30/11/2026</span>
+    <span>Página 4 de 4</span>
+  </div>
+</div>
+
+</body>
+</html>

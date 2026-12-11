@@ -1,0 +1,38 @@
+# Temporários e sistema
+~$*
+*.tmp
+*.temp
+*.log
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Traces, dumps, backups e compactados pesados
+*.xel
+*.xem
+*.trc
+*.bak
+*.trn
+*.dmp
+*.mdmp
+*.zip
+*.7z
+*.rar
+*.tar
+*.gz
+
+# Credenciais e segredos
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.p12
+*.cer
+*.crt
+
+# Editores / IDEs
+.vscode/
+.idea/
+*.suo
+*.user

@@ -1,10 +1,10 @@
-# 🗄️ DBA Library - Repositório de Scripts SQL
+# DBA Library - Repositório de Scripts SQL
 
 Biblioteca centralizada de scripts para administração, monitoramento, tuning de performance, manutenção e automação de ambientes **SQL Server**.
 
 ---
 
-## 📂 Estrutura de Diretórios
+## Estrutura de Diretórios
 
 ```text
 DOC_DBA/
@@ -63,14 +63,14 @@ DOC_DBA/
 
 ---
 
-## 🔍 Como encontrar scripts rapidamente no VS Code
+## Como encontrar scripts rapidamente no VS Code
 
 1. **Busca por Nome de Arquivo (`Ctrl + P`):** Digite parte do nome do script (ex: `Wait` ou `Backup`) para abrir instantaneamente.
 2. **Busca no Conteúdo ou Tags (`Ctrl + Shift + F`):** Busque por DMVs (ex: `dm_exec_requests`) ou por tags do cabeçalho (ex: `#locks`, `#memoria`, `#emergencia`).
 
 ---
 
-## 📝 Boas Práticas ao Salvar Novos Scripts
+## Boas Práticas ao Salvar Novos Scripts
 
 * Utilize sempre os modelos da pasta [`99-Templates/`](./99-Templates/) ao criar um script novo.
 * Preencha o cabeçalho com `#tags` para facilitar pesquisas futuras.

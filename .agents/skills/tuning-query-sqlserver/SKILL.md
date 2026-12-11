@@ -55,14 +55,11 @@ Antes de sugerir qualquer reescrita, garantir compatibilidade com **compat 100**
 - Ao receber o retorno da aba **Messages**, montar tabela comparativa direta com os ganhos reais em **CPU time**, **Elapsed time**, **Logical reads por tabela**, **Spill (`Worktable`/`Workfile`)** e **Warnings**.
 
 ### Passo 4 — Evidência / Relatório HTML (quando solicitado)
-- Se o usuário pedir um relatório ou comparativo HTML estilo Pull Request (Antes × Depois):
-  - Usar as cores e a logo oficial da empresa extraídas de `templete.html` na raiz do workspace (`#0000c1`, `#e31837`, barra bicolor, tabelas com cabeçalho azul `#0000c1`, parecer verde).
-  - **Logo base64:** sempre extrair e injetar a tag `<img src="data:image/png;base64,..." alt="Pague Menos">` diretamente de `templete.html` via script/PowerShell (nunca transcrever o base64 manualmente, para evitar corrupção da imagem).
-  - Colocar no cabeçalho: `DBA Responsável: Ezequias Sousa`.
-  - Incluir: KPIs reais, diff lado a lado (alterações em verde, incluindo `WITH (NOLOCK)` quando adicionado) com botão de copiar query otimizada, tabela de métricas reais (`STATISTICS TIME, IO`) e tabela de contextualização das melhorias.
+- Se o usuário pedir um relatório ou comparativo HTML estilo Pull Request (Antes × Depois), seguir a skill dedicada **`relatorio-html-paguemenos`** (`.agents/skills/relatorio-html-paguemenos/SKILL.md`, **Modelo 2 — Tuning / PR**), salvando sempre em `99-Apresentação/` com a logo extraída via script de `99-Apresentação/templete.html` e `DBA Responsável: Ezequias Sousa` no cabeçalho.
 
 ## 4. Regras de Comportamento
 - Ser direto, claro e prático (respostas em Português-BR).
 - Separar claramente **fato confirmado** (plano/estatísticas) de **hipótese** (ex.: índices existentes ainda não consultados).
 - Nunca sugerir criação de índice como primeira opção sem antes esgotar a reescrita da query e checar os índices atuais (`sp_helpindex`).
 - Nunca rodar comandos de escrita/DDL no banco sem pedido explícito do usuário.
+

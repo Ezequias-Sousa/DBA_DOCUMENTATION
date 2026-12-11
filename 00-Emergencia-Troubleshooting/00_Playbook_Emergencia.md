@@ -1,14 +1,14 @@
-# 🚨 Playbook de Emergência e Troubleshooting Rápido (SQL Server)
+#  Playbook de Emergência e Troubleshooting Rápido (SQL Server)
 
 Este guia foi desenhado para momentos de **incidente crítico** (banco travado, CPU em 100%, fila de conexões estourando na aplicação ou lentidão súbita em query específica).
 
 ---
 
-## ⚡ Fluxo de Triagem em 3 Minutos (Ordem de Execução)
+##  Fluxo de Triagem em 3 Minutos (Ordem de Execução)
 
 ```mermaid
 flowchart TD
-    A["🚨 Alerta de Lentidão / Indisponibilidade"] --> B["Rodar 01_RAIO_X_SESSOES_E_LOCKS.SQL"]
+    A[" Alerta de Lentidão / Indisponibilidade"] --> B["Rodar 01_RAIO_X_SESSOES_E_LOCKS.SQL"]
     B --> C{"Existe Bloqueio em Cadeia\n(Head Blocker)?"}
     C -- "Sim" --> D["Identificar a Sessão Raiz (Root Blocker)\nAvaliar KILL da sessão presa"]
     C -- "Não" --> E{"Muitas sessões da mesma App\n(Ex: 60+ SPIDs simultâneos)?"}
@@ -64,7 +64,7 @@ flowchart TD
 
 ---
 
-## ⚠️ Regras de Ouro Durante um Incidente
+##  Regras de Ouro Durante um Incidente
 
 1. **Nunca rode `DBCC FREEPROCCACHE` sem parâmetro** em horário de pico (força todas as queries do servidor a recompilarem juntas, gerando 100% de CPU). Passe sempre o `plan_handle` ou `sql_handle` dentro dos parênteses!
 2. **Antes de dar `KILL` em um SPID**, olhe a coluna `open_transaction_count` e `cmd`: se for um `DELETE`/`UPDATE` gigante que já está rodando há 2 horas, dar `KILL` vai iniciar um **Rollback** que pode demorar mais do que deixar terminar (confira com `KILL <spid> WITH STATUSONLY`).

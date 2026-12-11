@@ -11,7 +11,7 @@
   Tags:         #compression #estimate #page #row #rebuild
 ==============================================================================*/
 
-USE [HubPagamentoOnline]; -- Altere para o banco desejado
+USE [XXXX]; -- Altere para o banco desejado
 GO
 
 -- Trava de segurança: selecione apenas o bloco que deseja rodar!

@@ -15,7 +15,7 @@
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 SET NOCOUNT ON;
 
-USE [HubPagamentoOnline];
+USE [BANCO_AQUI];
 GO
 
 DECLARE @FiltroTabela SYSNAME = NULL; -- NULL = Lista TODAS as tabelas do banco HubPagamentoOnline!
